@@ -1,1 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TeenSwap – Buy & Sell Your Style</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', sans-serif; background: #f9f6ff; color: #222; }
 
+    header {
+      background: linear-gradient(135deg, #7c3aed, #ec4899);
+      color: white;
+      padding: 20px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header h1 { font-size: 1.8rem; }
+    header p { font-size: 0.9rem; opacity: 0.85; }
+    .btn {
+      background: white;
+      color: #7c3aed;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 25px;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+    .btn:hover { background: #f3e8ff; }
+    .btn-primary {
+      background: linear-gradient(135deg, #7c3aed, #ec4899);
+      color: white;
+      border: none;
+      padding: 12px 25px;
+      border-radius: 25px;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+    .btn-primary:hover { opacity: 0.9; }
+
+    .hero {
+      text-align: center;
+      padding: 50px 20px 30px;
+    }
+    .hero h2 { font-size: 2rem; color: #7c3aed; margin-bottom: 10px; }
+    .hero p { color: #666; font-size: 1.1rem; margin-bottom: 25px; }
+
+    .search-bar {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .search-bar input {
+      padding: 12px 20px;
+      border-radius: 25px;
+      border: 2px solid #e9d5ff;
+      width: 320px;
+      font-size: 1rem;
+      outline: none;
+    }
+    .search-bar input:focus { border-color: #7c3aed; }
+
+    .filters {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 30px;
+    }
+    .filter-btn {
+      background: white;
+      border: 2px solid #e9d5ff;
+      color: #7c3aed;
+      padding: 7px 18px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .filter-btn.active, .filter-btn:hover {
+      background: #7c3aed;
+      color: white;
+      border-color: #7c3aed;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 20px;
+      padding: 0 30px 40px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .card {
+      background: white;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+      transition: transform 0.2s;
+    }
+    .card:hover { transform: translateY(-4px); }
+    .card-img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      background: linear-gradient(135deg, #e9d5ff, #fce7f3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 4rem;
+    }
+    .card-body { padding: 15px; }
+    .card-body h3 { font-size: 1rem; margin-bottom: 5px; }
+    .card-body .seller { font-size: 0.8rem; color: #999; margin-bottom: 8px; }
+    .card-body .price { font-size: 1.2rem; font-weight: bold; color: #7c3aed; }
+    .card-body .badge {
+      display: inline-block;
+      background: #f3e8ff;
+      color: #7c3aed;
+      font-size: 0.75rem;
+      padding: 3px 10px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+    }
+    .card-footer {
+      padding: 10px 15px 15px;
+      display: flex;
+      gap: 8px;
+    }
+    .card-footer button {
+      flex: 1;
+      padding: 8px;
+      border-radius: 20px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: bold;
+    }
+    .buy-btn { background: #7c3aed; color: white; }
+    .save-btn { background: #f3e8ff; color: #7c3aed; }
+
+    /* Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 100;
+      justify-content: center;
+      align-items: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: white;
+      border-radius: 20px;
+      padding: 35px;
+      width: 90%;
+      max-width: 460px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal h2 { color: #7c3aed; margin-bottom: 20px; }
+    .modal label { display: block; margin-bottom: 5px; font-weight: 600; font-size: 0.9rem; }
+    .modal input, .modal select, .modal textarea {
+      width: 100%;
+      padding: 10px 15px;
+      border: 2px solid #e9d5ff;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      margin-bottom: 15px;
+      outline: none;
+    }
+    .modal input:focus, .modal select:focus, .modal textarea:focus { border-color: #7c3aed; }
+    .modal-btns { display: flex; gap: 10px; margin-top: 5px; }
+    .cancel-btn {
+      flex: 1; padding: 12px; border-radius: 25px;
+      border: 2px solid #e9d5ff; background: white;
+      color: #7c3aed; font-weight: bold; cursor: pointer;
+    }
+
+    .empty { text-align: center; padding: 40px; color: #aaa; font-size: 1.1rem; }
+
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #7c3aed;
+      color: white;
+      padding: 12px 25px;
+      border-radius: 25px;
+      font-weight: bold;
+      opacity: 0;
+      transition: opacity 0.3s;
+      z-index: 200;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>👗 TeenSwap</h1>
+    <p>Buy & sell your style</p>
+  </div>
+  <button class="btn" onclick="openModal()">+ Sell something</button>
+</header>
+
+<div class="hero">
+  <h2>Your wardrobe, their treasure ✨</h2>
+  <p>Buy and sell second-hand clothes with teens near you</p>
+  <div class="search-bar">
+    <input type="text" id="searchInput" placeholder="Search for jeans, hoodies, sneakers..." oninput="renderListings()">
+    <button class="btn-primary" onclick="renderListings()">Search</button>
+  </div>
+  <div class="filters">
+    <button class="filter-btn active" onclick="setFilter('All', this)">All</button>
+    <button class="filter-btn" onclick="setFilter('Tops', this)">Tops</button>
+    <button class="filter-btn" onclick="setFilter('Bottoms', this)">Bottoms</button>
+    <button class="filter-btn" onclick="setFilter('Shoes', this)">Shoes</button>
+    <button class="filter-btn" onclick="setFilter('Accessories', this)">Accessories</button>
+    <button class="filter-btn" onclick="setFilter('Outerwear', this)">Outerwear</button>
+  </div>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<!-- Sell Modal -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <h2>📦 List an item</h2>
+    <label>Item name</label>
+    <input type="text" id="itemName" placeholder="e.g. Vintage Levi's jacket">
+    <label>Category</label>
+    <select id="itemCategory">
+      <option>Tops</option>
+      <option>Bottoms</option>
+      <option>Shoes</option>
+      <option>Accessories</option>
+      <option>Outerwear</option>
+    </select>
+    <label>Condition</label>
+    <select id="itemCondition">
+      <option>Like new</option>
+      <option>Good</option>
+      <option>Fair</option>
+    </select>
+    <label>Price (€)</label>
+    <input type="number" id="itemPrice" placeholder="e.g. 15">
+    <label>Your name</label>
+    <input type="text" id="itemSeller" placeholder="e.g. Sofia">
+    <label>Description</label>
+    <textarea id="itemDesc" rows="3" placeholder="Tell buyers about the item..."></textarea>
+    <div class="modal-btns">
+      <button class="cancel-btn" onclick="closeModal()">Cancel</button>
+      <button class="btn-primary" style="flex:1" onclick="addListing()">List it ✓</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const emojis = { Tops: '👕', Bottoms: '👖', Shoes: '👟', Accessories: '🧢', Outerwear: '🧥' };
+
+  let listings = [
+    { id: 1, name: "Vintage Levi's Jacket", category: "Outerwear", condition: "Good", price: 25, seller: "Sofia", desc: "Classic 90s denim jacket, barely worn." },
+    { id: 2, name: "Nike Air Force 1 (size 38)", category: "Shoes", condition: "Like new", price: 45, seller: "Lucas", desc: "Wore them twice, still clean." },
+    { id: 3, name: "Floral Crop Top", category: "Tops", condition: "Like new", price: 8, seller: "Amara", desc: "Super cute, size S." },
+    { id: 4, name: "Black Skinny Jeans", category: "Bottoms", condition: "Good", price: 12, seller: "Théo", desc: "H&M, size 36." },
+    { id: 5, name: "Beanie Hat", category: "Accessories", condition: "Good", price: 5, seller: "Jade", desc: "Warm and cozy, fits all sizes." },
+    { id: 6, name: "Oversized Hoodie", category: "Tops", condition: "Fair", price: 10, seller: "Ryan", desc: "A bit faded but super comfy." },
+  ];
+
+  let activeFilter = 'All';
+
+  function setFilter(filter, btn) {
+    activeFilter = filter;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderListings();
+  }
+
+  function renderListings() {
+    const query = document.getElementById('searchInput').value.toLowerCase();
+    const grid = document.getElementById('grid');
+    const filtered = listings.filter(l => {
+      const matchFilter = activeFilter === 'All' || l.category === activeFilter;
+      const matchSearch = l.name.toLowerCase().includes(query) || l.category.toLowerCase().includes(query);
+      return matchFilter && matchSearch;
+    });
+
+    if (filtered.length === 0) {
+      grid.innerHTML = '<p class="empty">No items found 😢 Be the first to list something!</p>';
+      return;
+    }
+
+    grid.innerHTML = filtered.map(l => `
+      <div class="card">
+        <div class="card-img">${emojis[l.category] || '👗'}</div>
+        <div class="card-body">
+          <span class="badge">${l.category} · ${l.condition}</span>
+          <h3>${l.name}</h3>
+          <p class="seller">by ${l.seller}</p>
+          <p style="font-size:0.85rem;color:#666;margin-bottom:8px">${l.desc}</p>
+          <div class="price">€${l.price}</div>
+        </div>
+        <div class="card-footer">
+          <button class="buy-btn" onclick="showToast('Message sent to ${l.seller}! 🎉')">Contact seller</button>
+          <button class="save-btn" onclick="showToast('Saved! ❤️')">Save</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function openModal() {
+    document.getElementById('modalOverlay').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('modalOverlay').classList.remove('open');
+  }
+
+  function addListing() {
+    const name = document.getElementById('itemName').value.trim();
+    const price = document.getElementById('itemPrice').value;
+    const seller = document.getElementById('itemSeller').value.trim();
+    if (!name || !price || !seller) { showToast('Please fill in all fields ⚠️'); return; }
+    listings.unshift({
+      id: Date.now(),
+      name,
+      category: document.getElementById('itemCategory').value,
+      condition: document.getElementById('itemCondition').value,
+      price: parseFloat(price),
+      seller,
+      desc: document.getElementById('itemDesc').value
+    });
+    closeModal();
+    renderListings();
+    showToast('Your item is live! 🚀');
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  renderListings();
+</script>
+</body>
+</html>
